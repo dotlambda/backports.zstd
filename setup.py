@@ -56,7 +56,11 @@ def build_extension():
         kwargs["extra_link_args"] += ["-g0", "-flto"]
 
     if _SYSTEM_ZSTD:
-        kwargs["libraries"].append("zstd")
+        try:
+            import pkgconfig
+            kwargs = pkgconfig.parse("libzstd")
+        except ImportError:
+            kwargs["libraries"].append("zstd")
     else:
         kwargs["sources"] += [
             *locate_sources("src", "c", "zstd", "lib", "common"),
